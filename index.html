@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran IPAS - Tubuh Kita Bergerak</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #ffeb3b, #ff9800, #f44336);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn {
+            transition: all 0.3s ease;
+            transform-origin: center;
+        }
+        
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .btn:active {
+            transform: scale(0.95);
+        }
+        
+        .menu-item {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .menu-item.active {
+            border-bottom: 4px solid #f44336;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bounce {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .quiz-option {
+            transition: all 0.2s ease;
+        }
+        
+        .quiz-option:hover {
+            background-color: #fff9c4;
+            transform: translateX(10px);
+        }
+        
+        .quiz-option.selected {
+            background-color: #ffeb3b;
+            border-left: 5px solid #f44336;
+        }
+        
+        .quiz-option.correct {
+            background-color: #c8e6c9;
+            border-left: 5px solid #4caf50;
+        }
+        
+        .quiz-option.incorrect {
+            background-color: #ffcdd2;
+            border-left: 5px solid #f44336;
+        }
+        
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        tr:hover {
+            background-color: #fff9c4;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #ffeb3b, #f44336);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white drop-shadow-lg mb-2">Media Pembelajaran IPAS</h1>
+            <h2 class="text-2xl font-semibold text-white drop-shadow-md">Kelas 6 Kurikulum Merdeka</h2>
+        </header>
+        
+        <!-- Main Content -->
+        <div id="main-content">
+            <!-- Pages will be loaded here -->
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        const appData = {
+            currentPage: 'beranda',
+            currentUser: {
+                name: '',
+                school: ''
+            },
+            quizData: {
+                questions: [
+                    {
+                        question: "Berapa jumlah tulang yang dimiliki manusia?",
+                        options: ["204 tulang", "206 tulang", "208 tulang", "210 tulang"],
+                        answer: 1
+                    },
+                    {
+                        question: "Apa fungsi kerangka pada tubuh manusia?",
+                        options: ["Hanya untuk memberikan bentuk pada tubuh", "Memberikan bentuk dan membantu berdiri tegak", "Hanya untuk melindungi organ dalam", "Hanya untuk melekatnya otot"],
+                        answer: 1
+                    },
+                    {
+                        question: "Apa yang dimaksud dengan sendi?",
+                        options: ["Bagian tubuh yang sangat keras", "Tempat bertemunya dua tulang atau lebih", "Bagian tubuh yang berfungsi menggerakkan bagian tubuh", "Tiruan dari tulang asli"],
+                        answer: 1
+                    },
+                    {
+                        question: "Apa yang dimaksud dengan otot?",
+                        options: ["Bagian tubuh yang sangat keras", "Tempat bertemunya dua tulang", "Bagian pada tubuh yang berfungsi menggerakkan bagian tubuh tertentu", "Tiruan dari tulang asli"],
+                        answer: 2
+                    },
+                    {
+                        question: "Apa yang dimaksud dengan tulang?",
+                        options: ["Bagian tubuh yang sangat keras yang berfungsi melindungi organ-organ penting", "Tempat bertemunya dua tulang", "Bagian pada tubuh yang berfungsi menggerakkan bagian tubuh", "Tiruan dari tulang asli"],
+                        answer: 0
+                    },
+                    {
+                        question: "Apa yang dimaksud dengan replika?",
+                        options: ["Bagian tubuh yang sangat keras", "Tempat bertemunya dua tulang", "Bagian pada tubuh yang berfungsi menggerakkan bagian tubuh", "Tiruan"],
+                        answer: 3
+                    },
+                    {
+                        question: "Bagian tubuh mana yang dilindungi oleh tengkorak kepala?",
+                        options: ["Jantung", "Paru-paru", "Otak", "Hati"],
+                        answer: 2
+                    },
+                    {
+                        question: "Bagian tubuh mana yang dilindungi oleh tulang rusuk dan tulang dada?",
+                        options: ["Otak dan hati", "Paru-paru dan jantung", "Ginjal dan lambung", "Usus dan pankreas"],
+                        answer: 1
+                    },
+                    {
+                        question: "Apa yang membuat tulang-tulang di tubuh kita dapat bergerak?",
+                        options: ["Sendi", "Otot", "Darah", "Saraf"],
+                        answer: 1
+                    },
+                    {
+                        question: "Apa yang membuat sambungan tulang di tubuh kita dapat ditekuk dan diputar?",
+                        options: ["Otot", "Sendi", "Ligamen", "Tendon"],
+                        answer: 1
+                    },
+                    {
+                        question: "Apa sifat otot yang membuatnya bisa memendek ketika kontraksi?",
+                        options: ["Ekstensibilitas", "Elastisitas", "Kontraktilitas", "Fleksibilitas"],
+                        answer: 2
+                    },
+                    {
+                        question: "Apa sifat otot yang membuatnya bisa memanjang ketika relaksasi?",
+                        options: ["Kontraktilitas", "Ekstensibilitas", "Elastisitas", "Fleksibilitas"],
+                        answer: 1
+                    },
+                    {
+                        question: "Apa sifat otot yang membuatnya bisa kembali ke ukuran semula?",
+                        options: ["Kontraktilitas", "Ekstensibilitas", "Elastisitas", "Fleksibilitas"],
+                        answer: 2
+                    },
+                    {
+                        question: "Otot yang berbentuk gelondong seperti potongan-potongan kayu adalah...",
+                        options: ["Otot polos", "Otot lurik", "Otot jantung", "Otot rangka"],
+                        answer: 0
+                    },
+                    {
+                        question: "Otot yang berbentuk serabut seperti serabut kabel adalah...",
+                        options: ["Otot polos", "Otot lurik", "Otot jantung", "Otot halus"],
+                        answer: 1
+                    },
+                    {
+                        question: "Otot yang berbentuk serabut dan membentuk anyaman adalah...",
+                        options: ["Otot polos", "Otot lurik", "Otot jantung", "Otot rangka"],
+                        answer: 2
+                    },
+                    {
+                        question: "Otot yang bekerja tanpa kita sadari/tanpa diperintahkan adalah...",
+                        options: ["Otot lurik dan otot rangka", "Otot polos dan otot jantung", "Otot rangka dan otot jantung", "Semua jenis otot"],
+                        answer: 1
+                    },
+                    {
+                        question: "Otot yang dapat dikendalikan secara sadar adalah...",
+                        options: ["Otot polos", "Otot lurik", "Otot jantung", "Otot halus"],
+                        answer: 1
+                    },
+                    {
+                        question: "Otot yang terdapat pada saluran pencernaan adalah...",
+                        options: ["Otot polos", "Otot lurik", "Otot jantung", "Otot rangka"],
+                        answer: 0
+                    },
+                    {
+                        question: "Otot yang hanya terdapat di dinding jantung adalah...",
+                        options: ["Otot polos", "Otot lurik", "Otot jantung", "Otot rangka"],
+                        answer: 2
+                    },
+                    {
+                        question: "Otot yang sering digunakan saat kita beraktivitas sehari-hari adalah...",
+                        options: ["Otot polos", "Otot lurik", "Otot jantung", "Otot halus"],
+                        answer: 1
+                    },
+                    {
+                        question: "Saat mengunyah, otot apa yang berkontraksi dan menyebabkan rahang bergerak?",
+                        options: ["Otot polos", "Otot rangka", "Otot jantung", "Otot halus"],
+                        answer: 1
+                    },
+                    {
+                        question: "Saat tidur, makan, atau belajar, otot apa yang tetap memompa darah ke seluruh tubuh?",
+                        options: ["Otot polos", "Otot lurik", "Otot jantung", "Otot rangka"],
+                        answer: 2
+                    },
+                    {
+                        question: "Saat bernapas, otot apa yang dapat mengembang atau mengempis secara otomatis?",
+                        options: ["Otot diafragma", "Otot jantung", "Otot rangka", "Otot lurik"],
+                        answer: 0
+                    },
+                    {
+                        question: "Apa yang membuat gerak kita bisa lentur?",
+                        options: ["Tulang", "Otot", "Sendi", "Darah"],
+                        answer: 2
+                    },
+                    // Tambahan 5 soal dari materi sendi
+                    {
+                        question: "Sendi yang memungkinkan satu tulang dapat melakukan putaran terhadap tulang lain adalah...",
+                        options: ["Sendi putar", "Sendi geser", "Sendi pelana", "Sendi engsel"],
+                        answer: 0
+                    },
+                    {
+                        question: "Sendi yang terdapat pada lutut dan siku-siku adalah...",
+                        options: ["Sendi putar", "Sendi geser", "Sendi pelana", "Sendi engsel"],
+                        answer: 3
+                    },
+                    {
+                        question: "Sendi yang memungkinkan bagian tubuh bergerak ke segala arah dan memutar adalah...",
+                        options: ["Sendi putar", "Sendi gulung", "Sendi peluru", "Sendi engsel"],
+                        answer: 2
+                    },
+                    {
+                        question: "Sendi yang menghubungkan tulang-tulang di pergelangan tangan adalah...",
+                        options: ["Sendi putar", "Sendi geser", "Sendi pelana", "Sendi engsel"],
+                        answer: 1
+                    },
+                    {
+                        question: "Sendi yang dapat memberikan gerakan dua arah adalah...",
+                        options: ["Sendi putar", "Sendi geser", "Sendi pelana", "Sendi engsel"],
+                        answer: 2
+                    }
+                ],
+                selectedQuestions: [],
+                currentQuestion: 0,
+                answers: [],
+                score: 0,
+                completed: false
+            },
+            results: []
+        };
+
+        // Page templates
+        const pages = {
+            beranda: `
+                <div class="card p-8 text-center fade-in">
+                    <div class="flex justify-center mb-6">
+                        <div class="w-40 h-40 bounce">
+                            <svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M256 42.667C138.24 42.667 42.667 138.24 42.667 256C42.667 373.76 138.24 469.333 256 469.333C373.76 469.333 469.333 373.76 469.333 256C469.333 138.24 373.76 42.667 256 42.667Z" fill="#FFC107"/>
+                                <path d="M362.667 213.333H298.667V149.333C298.667 138.933 290.133 130.667 280 130.667H232C221.6 130.667 213.333 138.933 213.333 149.333V213.333H149.333C138.933 213.333 130.667 221.867 130.667 232V280C130.667 290.4 138.933 298.667 149.333 298.667H213.333V362.667C213.333 373.067 221.6 381.333 232 381.333H280C290.133 381.333 298.667 373.067 298.667 362.667V298.667H362.667C373.067 298.667 381.333 290.4 381.333 280V232C381.333 221.867 373.067 213.333 362.667 213.333Z" fill="#F44336"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <h1 class="text-4xl font-bold text-gray-800 mb-4">Selamat Datang!</h1>
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-6">Media Pembelajaran IPAS Kelas 6</h2>
+                    <h3 class="text-xl font-medium text-gray-600 mb-8">BAB 1: Bagaimana Tubuh Kita Bergerak?</h3>
+                    <p class="text-gray-600 mb-8">Mari belajar tentang rangka, sendi, dan otot yang membantu tubuh kita bergerak!</p>
+                    <button id="start-btn" class="bg-gradient-to-r from-yellow-500 to-red-500 text-white font-bold py-3 px-8 rounded-full text-xl shadow-lg hover:shadow-xl btn">
+                        Mulai Belajar
+                    </button>
+                </div>
+            `,
+            
+            menu: `
+                <div class="card p-6 fade-in">
+                    <div class="flex flex-wrap justify-center gap-4 mb-6">
+                        <div class="menu-item px-6 py-3 rounded-full bg-yellow-400 text-gray-800 font-bold shadow-md" data-page="materi">Materi</div>
+                        <div class="menu-item px-6 py-3 rounded-full bg-orange-500 text-white font-bold shadow-md" data-page="quiz">Quiz</div>
+                        <div class="menu-item px-6 py-3 rounded-full bg-red-500 text-white font-bold shadow-md" data-page="peringkat">Peringkat</div>
+                        <div class="menu-item px-6 py-3 rounded-full bg-purple-500 text-white font-bold shadow-md" data-page="rekap">Rekap</div>
+                        <div class="menu-item px-6 py-3 rounded-full bg-blue-500 text-white font-bold shadow-md" data-page="export">Export</div>
+                    </div>
+                    
+                    <div id="page-content" class="p-4">
+                        <!-- Page content will be loaded here -->
+                    </div>
+                </div>
+            `,
+            
+            materi: `
+                <div class="bg-white rounded-lg p-6 shadow-lg fade-in">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Rangka, Sendi, dan Otot: Aktor Dibalik Bentuk Tubuh Kita</h2>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 mb-8">
+                        <div class="md:w-1/2">
+                            <h3 class="text-xl font-bold text-gray-700 mb-3">Kerangka Tubuh Manusia</h3>
+                            <p class="text-gray-600 mb-4">Kerangka tulang memberikan bentuk pada tubuh manusia dan membantu untuk berdiri tegak. Kerangka juga menjadi tempat melekatnya otot-otot penggerak tubuh sehingga kita dapat berjalan, berlari, melompat, dan melakukan gerakan lainnya.</p>
+                            <p class="text-gray-600 mb-4">Selain itu, kerangka melindungi organ-organ lunak di dalam tubuh. Contohnya, tengkorak kepala melindungi otak, serta tulang rusuk dan tulang dada yang melindungi paru-paru dan jantung.</p>
+                            <p class="text-gray-600 font-semibold">Manusia memiliki sekitar 206 tulang yang tersusun membentuk kerangka di dalam tubuh.</p>
+                        </div>
+                        <div class="md:w-1/2 flex justify-center items-center">
+                            <svg viewBox="0 0 300 400" width="200" height="300" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Skull -->
+                                <ellipse cx="150" cy="60" rx="40" ry="50" fill="#f5f5f5" stroke="#333" stroke-width="2"/>
+                                <!-- Spine -->
+                                <path d="M150,110 Q150,180 150,250" stroke="#333" stroke-width="4" fill="none"/>
+                                <!-- Ribcage -->
+                                <path d="M150,130 C180,140 190,150 190,160" stroke="#333" stroke-width="2" fill="none"/>
+                                <path d="M150,140 C180,150 195,160 195,170" stroke="#333" stroke-width="2" fill="none"/>
+                                <path d="M150,150 C180,160 200,170 200,180" stroke="#333" stroke-width="2" fill="none"/>
+                                <path d="M150,160 C180,170 195,180 195,190" stroke="#333" stroke-width="2" fill="none"/>
+                                <path d="M150,170 C180,180 190,190 190,200" stroke="#333" stroke-width="2" fill="none"/>
+                                <path d="M150,130 C120,140 110,150 110,160" stroke="#333" stroke-width="2" fill="none"/>
+                                <path d="M150,140 C120,150 105,160 105,170" stroke="#333" stroke-width="2" fill="none"/>
+                                <path d="M150,150 C120,160 100,170 100,180" stroke="#333" stroke-width="2" fill="none"/>
+                                <path d="M150,160 C120,170 105,180 105,190" stroke="#333" stroke-width="2" fill="none"/>
+                                <path d="M150,170 C120,180 110,190 110,200" stroke="#333" stroke-width="2" fill="none"/>
+                                <!-- Pelvis -->
+                                <path d="M120,250 C130,270 170,270 180,250" stroke="#333" stroke-width="3" fill="#f5f5f5"/>
+                                <!-- Arms -->
+                                <path d="M190,130 L230,180 L220,230" stroke="#333" stroke-width="3" fill="none"/>
+                                <path d="M110,130 L70,180 L80,230" stroke="#333" stroke-width="3" fill="none"/>
+                                <!-- Legs -->
+                                <path d="M130,270 L120,350" stroke="#333" stroke-width="3" fill="none"/>
+                                <path d="M170,270 L180,350" stroke="#333" stroke-width="3" fill="none"/>
+                                <!-- Joints -->
+                                <circle cx="190" cy="130" r="5" fill="#ff9800"/>
+                                <circle cx="110" cy="130" r="5" fill="#ff9800"/>
+                                <circle cx="230" cy="180" r="5" fill="#ff9800"/>
+                                <circle cx="70" cy="180" r="5" fill="#ff9800"/>
+                                <circle cx="130" cy="270" r="5" fill="#ff9800"/>
+                                <circle cx="170" cy="270" r="5" fill="#ff9800"/>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-700 mb-3">Sendi dan Otot</h3>
+                        <p class="text-gray-600 mb-4">Tubuh kalian bisa melakukan banyak jenis gerak. Jari tangan bisa menekuk, memegang, menulis, melempar, dan masih banyak lagi gerak lainnya. Lengan atas bisa kita putar, tekuk, dan luruskan. Kaki juga dapat ditekuk dan diluruskan.</p>
+                        
+                        <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-4">
+                            <p class="text-gray-700"><strong>Definisi:</strong></p>
+                            <ul class="list-disc pl-5 text-gray-600">
+                                <li><strong>Sendi:</strong> tempat bertemunya dua tulang atau lebih agar tulang tersebut bisa bergerak.</li>
+                                <li><strong>Otot:</strong> bagian pada tubuh manusia dan hewan yang berfungsi menggerakkan bagian tubuh tertentu.</li>
+                                <li><strong>Tulang:</strong> bagian tubuh yang sangat keras yang berfungsi melindungi organ-organ penting dalam tubuh.</li>
+                                <li><strong>Replika:</strong> tiruan</li>
+                            </ul>
+                        </div>
+                        
+                        <p class="text-gray-600 mb-4">Saat kalian berlari, bagian betis belakang akan terasa tegang. Bagian yang terasa tegang tersebut merupakan otot yang membuat tulang-tulang kita bergerak.</p>
+                    </div>
+                    
+                    <!-- Materi Tambahan: Jenis-jenis Sendi -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-700 mb-3">Jenis-jenis Sendi</h3>
+                        <p class="text-gray-600 mb-4">Adapun berdasarkan arah gerakannya, sendi dapat dibagi menjadi enam macam:</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                            <div class="bg-blue-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-blue-600 mb-2">1. Sendi Putar</h4>
+                                <p class="text-gray-600 mb-2">Sendi yang memungkinkan satu tulang dapat melakukan putaran terhadap tulang lain.</p>
+                                <p class="text-gray-600 mb-2"><strong>Contoh:</strong> Sendi yang terdapat diantara tulang leher dan tengkorak, seperti saat kalian memutar kepala.</p>
+                                <div class="mt-3 flex justify-center">
+                                    <svg viewBox="0 0 100 100" width="80" height="80">
+                                        <circle cx="50" cy="50" r="30" fill="#bbdefb" stroke="#1976d2" stroke-width="2"/>
+                                        <circle cx="50" cy="50" r="10" fill="#1976d2"/>
+                                        <path d="M50,20 L50,35" stroke="#1976d2" stroke-width="2"/>
+                                        <path d="M50,65 L50,80" stroke="#1976d2" stroke-width="2"/>
+                                        <path d="M20,50 L35,50" stroke="#1976d2" stroke-width="2"/>
+                                        <path d="M65,50 L80,50" stroke="#1976d2" stroke-width="2"/>
+                                        <path d="M50,50 Q70,40 80,50" stroke="#f44336" stroke-width="2" fill="none" stroke-dasharray="2,2"/>
+                                        <path d="M80,50 L75,45" stroke="#f44336" stroke-width="2"/>
+                                        <path d="M80,50 L75,55" stroke="#f44336" stroke-width="2"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-green-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-green-600 mb-2">2. Sendi Geser</h4>
+                                <p class="text-gray-600 mb-2">Sendi yang memungkinkan pergerakan tulang yang menggeser tulang yang lain.</p>
+                                <p class="text-gray-600 mb-2"><strong>Contoh:</strong> Sendi yang menghubungkan tulang-tulang di pergelangan tangan dan sendi pada ruas tulang belakang.</p>
+                                <div class="mt-3 flex justify-center">
+                                    <svg viewBox="0 0 100 100" width="80" height="80">
+                                        <rect x="20" y="40" width="30" height="20" fill="#c8e6c9" stroke="#388e3c" stroke-width="2"/>
+                                        <rect x="50" y="40" width="30" height="20" fill="#c8e6c9" stroke="#388e3c" stroke-width="2"/>
+                                        <path d="M35,30 L35,70" stroke="#388e3c" stroke-width="1" stroke-dasharray="2,2"/>
+                                        <path d="M65,30 L65,70" stroke="#388e3c" stroke-width="1" stroke-dasharray="2,2"/>
+                                        <path d="M20,50 L80,50" stroke="#f44336" stroke-width="2" stroke-dasharray="2,2"/>
+                                        <path d="M20,50 L25,45" stroke="#f44336" stroke-width="2"/>
+                                        <path d="M20,50 L25,55" stroke="#f44336" stroke-width="2"/>
+                                        <path d="M80,50 L75,45" stroke="#f44336" stroke-width="2"/>
+                                        <path d="M80,50 L75,55" stroke="#f44336" stroke-width="2"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-purple-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-purple-600 mb-2">3. Sendi Pelana</h4>
+                                <p class="text-gray-600 mb-2">Sendi yang dapat memberikan gerakan dua arah.</p>
+                                <p class="text-gray-600 mb-2"><strong>Contoh:</strong> Sendi penghubung tulang pergelangan tangan dengan pangkal dari tulang ibu jari.</p>
+                                <div class="mt-3 flex justify-center">
+                                    <svg viewBox="0 0 100 100" width="80" height="80">
+                                        <path d="M30,50 Q50,30 70,50 Q50,70 30,50" fill="#e1bee7" stroke="#7b1fa2" stroke-width="2"/>
+                                        <path d="M30,50 L70,50" stroke="#7b1fa2" stroke-width="1" stroke-dasharray="2,2"/>
+                                        <path d="M50,30 L50,70" stroke="#7b1fa2" stroke-width="1" stroke-dasharray="2,2"/>
+                                        <path d="M30,50 Q50,40 70,50" stroke="#f44336" stroke-width="2" fill="none" stroke-dasharray="2,2"/>
+                                        <path d="M50,30 Q60,50 50,70" stroke="#f44336" stroke-width="2" fill="none" stroke-dasharray="2,2"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-amber-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-amber-600 mb-2">4. Sendi Engsel</h4>
+                                <p class="text-gray-600 mb-2">Sendi yang memungkinan tulang bergerak menyerupai gerakan pintu dan bersifat satu arah, hanya dapat diluruskan atau ditekuk.</p>
+                                <p class="text-gray-600 mb-2"><strong>Contoh:</strong> Sendi pada lutut dan siku-siku.</p>
+                                <div class="mt-3 flex justify-center">
+                                    <svg viewBox="0 0 100 100" width="80" height="80">
+                                        <rect x="20" y="40" width="30" height="20" fill="#ffecb3" stroke="#ff8f00" stroke-width="2"/>
+                                        <path d="M50,50 L80,50" stroke="#ff8f00" stroke-width="4"/>
+                                        <circle cx="50" cy="50" r="5" fill="#ff8f00"/>
+                                        <path d="M80,50 Q60,30 50,50" stroke="#f44336" stroke-width="2" fill="none" stroke-dasharray="2,2"/>
+                                        <path d="M80,50 L75,45" stroke="#f44336" stroke-width="2"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-pink-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-pink-600 mb-2">5. Sendi Gulung</h4>
+                                <p class="text-gray-600 mb-2">Sendi yang punya gerakan dua arah, bisa depan-belakang atau kanan-kiri.</p>
+                                <p class="text-gray-600 mb-2"><strong>Contoh:</strong> Sendi pada tulang rahang.</p>
+                                <div class="mt-3 flex justify-center">
+                                    <svg viewBox="0 0 100 100" width="80" height="80">
+                                        <rect x="30" y="40" width="40" height="20" rx="10" fill="#f8bbd0" stroke="#c2185b" stroke-width="2"/>
+                                        <path d="M50,40 L50,20" stroke="#c2185b" stroke-width="2"/>
+                                        <path d="M50,60 L50,80" stroke="#c2185b" stroke-width="2"/>
+                                        <path d="M30,50 Q50,30 70,50" stroke="#f44336" stroke-width="2" fill="none" stroke-dasharray="2,2"/>
+                                        <path d="M30,50 Q50,70 70,50" stroke="#f44336" stroke-width="2" fill="none" stroke-dasharray="2,2"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-cyan-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-cyan-600 mb-2">6. Sendi Peluru</h4>
+                                <p class="text-gray-600 mb-2">Sendi yang berbentuk seperti peluru. Memungkinkan bagian tubuh kita bergerak ke segala arah dan memutar.</p>
+                                <p class="text-gray-600 mb-2"><strong>Contoh:</strong> Sendi di bagian pinggul yang menyatukan tulang panggul dengan tulang paha, sendi pada bahu yang menghubungkan tulang belikat dengan tulang lengan.</p>
+                                <div class="mt-3 flex justify-center">
+                                    <svg viewBox="0 0 100 100" width="80" height="80">
+                                        <circle cx="50" cy="50" r="15" fill="#b2ebf2" stroke="#0097a7" stroke-width="2"/>
+                                        <path d="M50,50 L80,50" stroke="#0097a7" stroke-width="4"/>
+                                        <path d="M50,50 Q65,35 80,50" stroke="#f44336" stroke-width="2" fill="none" stroke-dasharray="2,2"/>
+                                        <path d="M50,50 Q65,65 80,50" stroke="#f44336" stroke-width="2" fill="none" stroke-dasharray="2,2"/>
+                                        <path d="M50,50 Q35,35 20,50" stroke="#f44336" stroke-width="2" fill="none" stroke-dasharray="2,2"/>
+                                        <path d="M50,50 Q35,65 20,50" stroke="#f44336" stroke-width="2" fill="none" stroke-dasharray="2,2"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-700 mb-3">Sifat Otot</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                            <div class="bg-orange-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-orange-600">1. Kontraktilitas</h4>
+                                <p>Otot bisa memendek ketika kontraksi</p>
+                            </div>
+                            <div class="bg-orange-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-orange-600">2. Ekstensibilitas</h4>
+                                <p>Otot bisa memanjang ketika relaksasi</p>
+                            </div>
+                            <div class="bg-orange-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-orange-600">3. Elastisitas</h4>
+                                <p>Otot bisa kembali ke ukuran semula</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h3 class="text-xl font-bold text-gray-700 mb-3">Jenis-jenis Otot</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-red-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-red-600 mb-2">Otot Polos</h4>
+                                <ul class="list-disc pl-5 text-gray-600">
+                                    <li>Bentuknya gelondong, seperti potongan-potongan kayu</li>
+                                    <li>Bekerja tanpa kita sadari/tanpa diperintahkan</li>
+                                    <li>Terdapat pada saluran pencernaan, pembuluh darah, saluran pernapasan</li>
+                                    <li>Saat bernapas, otot diafragma dapat mengembang atau mengempis secara otomatis</li>
+                                </ul>
+                                <div class="mt-3 flex justify-center">
+                                    <svg viewBox="0 0 100 50" width="80" height="40">
+                                        <ellipse cx="50" cy="25" rx="40" ry="15" fill="#ffcdd2" stroke="#d32f2f" stroke-width="1"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-green-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-green-600 mb-2">Otot Lurik</h4>
+                                <ul class="list-disc pl-5 text-gray-600">
+                                    <li>Bentuknya serabut seperti serabut kabel</li>
+                                    <li>Sering digunakan saat beraktivitas sehari-hari</li>
+                                    <li>Menempel pada rangka dan dapat dikendalikan secara sadar</li>
+                                    <li>Saat mengangkat benda, otot ini akan berkontraksi</li>
+                                    <li>Saat mengunyah, otot rangka pada bagian rahang akan berkontraksi</li>
+                                </ul>
+                                <div class="mt-3 flex justify-center">
+                                    <svg viewBox="0 0 100 50" width="80" height="40">
+                                        <rect x="10" y="20" width="80" height="10" fill="#c8e6c9" stroke="#388e3c" stroke-width="1"/>
+                                        <line x1="20" y1="20" x2="20" y2="30" stroke="#388e3c" stroke-width="1"/>
+                                        <line x1="30" y1="20" x2="30" y2="30" stroke="#388e3c" stroke-width="1"/>
+                                        <line x1="40" y1="20" x2="40" y2="30" stroke="#388e3c" stroke-width="1"/>
+                                        <line x1="50" y1="20" x2="50" y2="30" stroke="#388e3c" stroke-width="1"/>
+                                        <line x1="60" y1="20" x2="60" y2="30" stroke="#388e3c" stroke-width="1"/>
+                                        <line x1="70" y1="20" x2="70" y2="30" stroke="#388e3c" stroke-width="1"/>
+                                        <line x1="80" y1="20" x2="80" y2="30" stroke="#388e3c" stroke-width="1"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-blue-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-blue-600 mb-2">Otot Jantung</h4>
+                                <ul class="list-disc pl-5 text-gray-600">
+                                    <li>Bentuknya serabut dan membentuk anyaman antara serabut</li>
+                                    <li>Hanya terdapat di dinding jantung</li>
+                                    <li>Bekerja tanpa kita sadari/tanpa diperintahkan</li>
+                                    <li>Saat tidur, makan, atau belajar, otot jantung tetap memompa darah ke seluruh tubuh</li>
+                                </ul>
+                                <div class="mt-3 flex justify-center">
+                                    <svg viewBox="0 0 100 50" width="80" height="40">
+                                        <path d="M20,25 Q50,0 80,25 Q50,50 20,25" fill="#bbdefb" stroke="#1976d2" stroke-width="1"/>
+                                        <path d="M30,25 L70,25" stroke="#1976d2" stroke-width="1" stroke-dasharray="5,3"/>
+                                        <path d="M50,10 L50,40" stroke="#1976d2" stroke-width="1" stroke-dasharray="5,3"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 text-center">
+                        <p class="text-gray-600 italic">Gerak kita bisa lentur karena adanya sendi. Coba kalian bayangkan jika jari-jari, tangan, dan kaki tidak mempunyai sendi!</p>
+                    </div>
+                </div>
+            `,
+            
+            quizStart: `
+                <div class="bg-white rounded-lg p-6 shadow-lg text-center fade-in">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6">Quiz IPAS - Tubuh Kita Bergerak</h2>
+                    <p class="text-gray-600 mb-8">Sebelum memulai quiz, silakan masukkan data diri kamu:</p>
+                    
+                    <div class="max-w-md mx-auto">
+                        <div class="mb-4">
+                            <label for="school" class="block text-left text-gray-700 font-medium mb-2">Nama Sekolah:</label>
+                            <input type="text" id="school" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500" placeholder="Masukkan nama sekolah">
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label for="name" class="block text-left text-gray-700 font-medium mb-2">Nama Siswa:</label>
+                            <input type="text" id="name" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500" placeholder="Masukkan nama lengkap">
+                        </div>
+                        
+                        <button id="start-quiz-btn" class="bg-gradient-to-r from-yellow-500 to-red-500 text-white font-bold py-3 px-8 rounded-full text-xl shadow-lg hover:shadow-xl btn">
+                            Mulai Quiz
+                        </button>
+                    </div>
+                </div>
+            `,
+            
+            quiz: `
+                <div class="bg-white rounded-lg p-6 shadow-lg fade-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">Quiz IPAS</h2>
+                        <div class="text-gray-600">
+                            Soal <span id="current-question">1</span> dari <span id="total-questions">10</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="progress-bar">
+                            <div id="progress" class="progress" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="question-container" class="mb-6">
+                        <h3 id="question-text" class="text-xl font-semibold text-gray-700 mb-4">Loading question...</h3>
+                        
+                        <div id="options-container" class="space-y-3">
+                            <!-- Options will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between">
+                        <button id="prev-btn" class="bg-gray-300 text-gray-700 font-bold py-2 px-6 rounded-full shadow hover:bg-gray-400 btn">
+                            Sebelumnya
+                        </button>
+                        <button id="next-btn" class="bg-gradient-to-r from-yellow-500 to-red-500 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:shadow-xl btn">
+                            Selanjutnya
+                        </button>
+                    </div>
+                </div>
+            `,
+            
+            quizResult: `
+                <div class="bg-white rounded-lg p-6 shadow-lg text-center fade-in">
+                    <div class="mb-6">
+                        <svg class="mx-auto" width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="60" cy="60" r="56" fill="#FFF9C4" stroke="#FFC107" stroke-width="8"/>
+                            <path id="result-icon" d="M36 62L52 78L84 46" stroke="#4CAF50" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Quiz Selesai!</h2>
+                    <p class="text-gray-600 mb-4">Terima kasih telah menyelesaikan quiz ini.</p>
+                    
+                    <div class="bg-yellow-50 rounded-lg p-6 mb-6 inline-block">
+                        <h3 class="text-xl font-bold text-gray-700 mb-2">Hasil Quiz</h3>
+                        <div class="text-4xl font-bold" id="score-display">0/10</div>
+                        <div class="text-gray-500 mt-1">Nilai: <span id="percentage">0%</span></div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <button id="review-btn" class="bg-blue-500 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:bg-blue-600 btn">
+                            Lihat Jawaban
+                        </button>
+                        <button id="back-to-menu-btn" class="bg-gradient-to-r from-yellow-500 to-red-500 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:shadow-xl btn">
+                            Kembali ke Menu
+                        </button>
+                    </div>
+                </div>
+            `,
+            
+            quizReview: `
+                <div class="bg-white rounded-lg p-6 shadow-lg fade-in">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Review Jawaban</h2>
+                    
+                    <div id="review-container" class="space-y-8">
+                        <!-- Review items will be loaded here -->
+                    </div>
+                    
+                    <div class="mt-8 text-center">
+                        <button id="back-to-result-btn" class="bg-gradient-to-r from-yellow-500 to-red-500 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:shadow-xl btn">
+                            Kembali ke Hasil
+                        </button>
+                    </div>
+                </div>
+            `,
+            
+            peringkat: `
+                <div class="bg-white rounded-lg p-6 shadow-lg fade-in">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Peringkat Siswa</h2>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="bg-yellow-100">
+                                    <th class="py-3 px-4 text-left">Peringkat</th>
+                                    <th class="py-3 px-4 text-left">Nama</th>
+                                    <th class="py-3 px-4 text-left">Sekolah</th>
+                                    <th class="py-3 px-4 text-left">Nilai</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ranking-table">
+                                <tr>
+                                    <td colspan="4" class="py-4 px-4 text-center text-gray-500">Belum ada data</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `,
+            
+            rekap: `
+                <div class="bg-white rounded-lg p-6 shadow-lg fade-in">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Rekap Hasil Quiz</h2>
+                    
+                    <div class="mb-6">
+                        <label for="filter-school" class="block text-gray-700 font-medium mb-2">Filter Sekolah:</label>
+                        <select id="filter-school" class="w-full md:w-1/2 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                            <option value="all">Semua Sekolah</option>
+                        </select>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-yellow-50 p-4 rounded-lg shadow">
+                            <h3 class="font-bold text-gray-700 mb-2">Total Peserta</h3>
+                            <p id="total-participants" class="text-3xl font-bold text-yellow-600">0</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg shadow">
+                            <h3 class="font-bold text-gray-700 mb-2">Rata-rata Nilai</h3>
+                            <p id="average-score" class="text-3xl font-bold text-green-600">0</p>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-lg shadow">
+                            <h3 class="font-bold text-gray-700 mb-2">Nilai Tertinggi</h3>
+                            <p id="highest-score" class="text-3xl font-bold text-blue-600">0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h3 class="text-xl font-bold text-gray-700 mb-3">Grafik Nilai</h3>
+                        <div class="bg-white p-4 rounded-lg shadow border">
+                            <canvas id="score-chart" height="200"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="bg-yellow-100">
+                                    <th class="py-3 px-4 text-left">No</th>
+                                    <th class="py-3 px-4 text-left">Nama</th>
+                                    <th class="py-3 px-4 text-left">Sekolah</th>
+                                    <th class="py-3 px-4 text-left">Nilai</th>
+                                    <th class="py-3 px-4 text-left">Tanggal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recap-table">
+                                <tr>
+                                    <td colspan="5" class="py-4 px-4 text-center text-gray-500">Belum ada data</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `,
+            
+            export: `
+                <div class="bg-white rounded-lg p-6 shadow-lg fade-in">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Export Data ke Excel</h2>
+                    
+                    <div class="mb-6">
+                        <label for="export-filter-school" class="block text-gray-700 font-medium mb-2">Filter Sekolah:</label>
+                        <select id="export-filter-school" class="w-full md:w-1/2 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                            <option value="all">Semua Sekolah</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-700 mb-3">Preview Data</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full">
+                                <thead>
+                                    <tr class="bg-yellow-100">
+                                        <th class="py-3 px-4 text-left">No</th>
+                                        <th class="py-3 px-4 text-left">Nama</th>
+                                        <th class="py-3 px-4 text-left">Sekolah</th>
+                                        <th class="py-3 px-4 text-left">Nilai</th>
+                                        <th class="py-3 px-4 text-left">Tanggal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="export-table">
+                                    <tr>
+                                        <td colspan="5" class="py-4 px-4 text-center text-gray-500">Belum ada data</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button id="export-btn" class="bg-green-500 text-white font-bold py-3 px-8 rounded-full text-xl shadow-lg hover:bg-green-600 btn flex items-center justify-center mx-auto">
+                            <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                            Download Excel
+                        </button>
+                    </div>
+                </div>
+            `
+        };
+
+        // Helper functions
+        function loadPage(pageName) {
+            appData.currentPage = pageName;
+            
+            if (pageName === 'beranda') {
+                document.getElementById('main-content').innerHTML = pages.beranda;
+                document.getElementById('start-btn').addEventListener('click', () => loadPage('menu'));
+            } else if (pageName === 'menu') {
+                document.getElementById('main-content').innerHTML = pages.menu;
+                
+                // Set default page to materi
+                document.getElementById('page-content').innerHTML = pages.materi;
+                
+                // Add event listeners to menu items
+                document.querySelectorAll('.menu-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        const page = this.getAttribute('data-page');
+                        
+                        // Remove active class from all menu items
+                        document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                        
+                        // Add active class to clicked menu item
+                        this.classList.add('active');
+                        
+                        // Load page content
+                        if (page === 'materi') {
+                            document.getElementById('page-content').innerHTML = pages.materi;
+                        } else if (page === 'quiz') {
+                            document.getElementById('page-content').innerHTML = pages.quizStart;
+                            setupQuizStartListeners();
+                        } else if (page === 'peringkat') {
+                            document.getElementById('page-content').innerHTML = pages.peringkat;
+                            updateRankings();
+                        } else if (page === 'rekap') {
+                            document.getElementById('page-content').innerHTML = pages.rekap;
+                            setupRecapPage();
+                        } else if (page === 'export') {
+                            document.getElementById('page-content').innerHTML = pages.export;
+                            setupExportPage();
+                        }
+                    });
+                });
+                
+                // Set materi as active by default
+                document.querySelector('.menu-item[data-page="materi"]').classList.add('active');
+            }
+        }
+
+        function setupQuizStartListeners() {
+            document.getElementById('start-quiz-btn').addEventListener('click', function() {
+                const school = document.getElementById('school').value.trim();
+                const name = document.getElementById('name').value.trim();
+                
+                if (!school || !name) {
+                    alert('Silakan isi nama sekolah dan nama siswa terlebih dahulu!');
+                    return;
+                }
+                
+                // Save user data
+                appData.currentUser.name = name;
+                appData.currentUser.school = school;
+                
+                // Prepare quiz
+                prepareQuiz();
+                
+                // Load quiz page
+                document.getElementById('page-content').innerHTML = pages.quiz;
+                setupQuizPage();
+            });
+        }
+
+        function prepareQuiz() {
+            // Reset quiz data
+            appData.quizData.currentQuestion = 0;
+            appData.quizData.answers = [];
+            appData.quizData.score = 0;
+            appData.quizData.completed = false;
+            
+            // Select 10 random questions
+            const allQuestions = [...appData.quizData.questions];
+            const selectedQuestions = [];
+            
+            for (let i = 0; i < 10; i++) {
+                if (allQuestions.length === 0) break;
+                
+                const randomIndex = Math.floor(Math.random() * allQuestions.length);
+                selectedQuestions.push(allQuestions[randomIndex]);
+                allQuestions.splice(randomIndex, 1);
+            }
+            
+            appData.quizData.selectedQuestions = selectedQuestions;
+            
+            // Initialize answers array
+            appData.quizData.answers = Array(selectedQuestions.length).fill(null);
+        }
+
+        function setupQuizPage() {
+            updateQuizUI();
+            
+            document.getElementById('prev-btn').addEventListener('click', function() {
+                if (appData.quizData.currentQuestion > 0) {
+                    appData.quizData.currentQuestion--;
+                    updateQuizUI();
+                }
+            });
+            
+            document.getElementById('next-btn').addEventListener('click', function() {
+                const totalQuestions = appData.quizData.selectedQuestions.length;
+                
+                if (appData.quizData.currentQuestion < totalQuestions - 1) {
+                    appData.quizData.currentQuestion++;
+                    updateQuizUI();
+                } else {
+                    // Complete quiz
+                    completeQuiz();
+                }
+            });
+        }
+
+        function updateQuizUI() {
+            const currentQuestion = appData.quizData.currentQuestion;
+            const totalQuestions = appData.quizData.selectedQuestions.length;
+            const questionData = appData.quizData.selectedQuestions[currentQuestion];
+            
+            // Update question number
+            document.getElementById('current-question').textContent = currentQuestion + 1;
+            document.getElementById('total-questions').textContent = totalQuestions;
+            
+            // Update progress bar
+            const progressPercentage = ((currentQuestion + 1) / totalQuestions) * 100;
+            document.getElementById('progress').style.width = `${progressPercentage}%`;
+            
+            // Update question text
+            document.getElementById('question-text').textContent = questionData.question;
+            
+            // Update options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            // Shuffle options for display
+            const shuffledOptions = [...questionData.options];
+            for (let i = shuffledOptions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+            }
+            
+            // Create mapping from shuffled index to original index
+            const optionMapping = shuffledOptions.map(option => questionData.options.indexOf(option));
+            
+            shuffledOptions.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'quiz-option p-4 border rounded-lg cursor-pointer';
+                
+                // Check if this option was previously selected
+                const originalIndex = optionMapping[index];
+                if (appData.quizData.answers[currentQuestion] === originalIndex) {
+                    optionElement.classList.add('selected');
+                }
+                
+                optionElement.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-6 h-6 rounded-full border-2 border-gray-400 flex items-center justify-center mr-3">
+                            <div class="w-3 h-3 rounded-full ${appData.quizData.answers[currentQuestion] === originalIndex ? 'bg-yellow-500' : ''}"></div>
+                        </div>
+                        <span>${option}</span>
+                    </div>
+                `;
+                
+                optionElement.addEventListener('click', function() {
+                    // Remove selected class from all options
+                    document.querySelectorAll('.quiz-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                        opt.querySelector('.w-3').classList.remove('bg-yellow-500');
+                    });
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    this.querySelector('.w-3').classList.add('bg-yellow-500');
+                    
+                    // Save answer
+                    appData.quizData.answers[currentQuestion] = originalIndex;
+                });
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Update button states
+            document.getElementById('prev-btn').disabled = currentQuestion === 0;
+            document.getElementById('prev-btn').style.opacity = currentQuestion === 0 ? '0.5' : '1';
+            
+            const nextBtn = document.getElementById('next-btn');
+            if (currentQuestion === totalQuestions - 1) {
+                nextBtn.textContent = 'Selesai';
+            } else {
+                nextBtn.textContent = 'Selanjutnya';
+            }
+        }
+
+        function completeQuiz() {
+            // Calculate score
+            let score = 0;
+            appData.quizData.selectedQuestions.forEach((question, index) => {
+                if (appData.quizData.answers[index] === question.answer) {
+                    score++;
+                }
+            });
+            
+            appData.quizData.score = score;
+            appData.quizData.completed = true;
+            
+            // Save result
+            const result = {
+                name: appData.currentUser.name,
+                school: appData.currentUser.school,
+                score: score,
+                totalQuestions: appData.quizData.selectedQuestions.length,
+                percentage: Math.round((score / appData.quizData.selectedQuestions.length) * 100),
+                date: new Date().toISOString()
+            };
+            
+            appData.results.push(result);
+            
+            // Show result page
+            document.getElementById('page-content').innerHTML = pages.quizResult;
+            
+            // Update result UI
+            document.getElementById('score-display').textContent = `${score}/${appData.quizData.selectedQuestions.length}`;
+            document.getElementById('percentage').textContent = `${Math.round((score / appData.quizData.selectedQuestions.length) * 100)}%`;
+            
+            // Update result icon based on score
+            const resultIcon = document.getElementById('result-icon');
+            if (score / appData.quizData.selectedQuestions.length >= 0.7) {
+                resultIcon.setAttribute('d', 'M36 62L52 78L84 46');
+                resultIcon.setAttribute('stroke', '#4CAF50');
+            } else if (score / appData.quizData.selectedQuestions.length >= 0.4) {
+                resultIcon.setAttribute('d', 'M40 60H80');
+                resultIcon.setAttribute('stroke', '#FF9800');
+            } else {
+                resultIcon.setAttribute('d', 'M40 40L80 80M40 80L80 40');
+                resultIcon.setAttribute('stroke', '#F44336');
+            }
+            
+            // Add event listeners
+            document.getElementById('review-btn').addEventListener('click', function() {
+                document.getElementById('page-content').innerHTML = pages.quizReview;
+                setupQuizReview();
+            });
+            
+            document.getElementById('back-to-menu-btn').addEventListener('click', function() {
+                document.querySelector('.menu-item[data-page="materi"]').click();
+            });
+        }
+
+        function setupQuizReview() {
+            const reviewContainer = document.getElementById('review-container');
+            
+            appData.quizData.selectedQuestions.forEach((question, index) => {
+                const userAnswer = appData.quizData.answers[index];
+                const isCorrect = userAnswer === question.answer;
+                
+                const reviewItem = document.createElement('div');
+                reviewItem.className = 'p-4 border rounded-lg';
+                reviewItem.innerHTML = `
+                    <div class="flex items-start">
+                        <div class="w-8 h-8 rounded-full ${isCorrect ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'} flex items-center justify-center font-bold mr-3">
+                            ${index + 1}
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-800 mb-2">${question.question}</h3>
+                            <div class="space-y-2">
+                                ${question.options.map((option, optIndex) => `
+                                    <div class="p-3 rounded-lg ${optIndex === question.answer ? 'bg-green-100 border-l-4 border-green-500' : optIndex === userAnswer ? 'bg-red-100 border-l-4 border-red-500' : 'bg-gray-50'}">
+                                        ${option}
+                                        ${optIndex === question.answer ? 
+                                            '<span class="ml-2 text-green-600">✓ Jawaban benar</span>' : 
+                                            optIndex === userAnswer ? '<span class="ml-2 text-red-600">✗ Jawaban kamu</span>' : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                reviewContainer.appendChild(reviewItem);
+            });
+            
+            document.getElementById('back-to-result-btn').addEventListener('click', function() {
+                document.getElementById('page-content').innerHTML = pages.quizResult;
+                
+                // Update result UI
+                document.getElementById('score-display').textContent = `${appData.quizData.score}/${appData.quizData.selectedQuestions.length}`;
+                document.getElementById('percentage').textContent = `${Math.round((appData.quizData.score / appData.quizData.selectedQuestions.length) * 100)}%`;
+                
+                // Add event listeners
+                document.getElementById('review-btn').addEventListener('click', function() {
+                    document.getElementById('page-content').innerHTML = pages.quizReview;
+                    setupQuizReview();
+                });
+                
+                document.getElementById('back-to-menu-btn').addEventListener('click', function() {
+                    document.querySelector('.menu-item[data-page="materi"]').click();
+                });
+            });
+        }
+
+        function updateRankings() {
+            // Sort results by score (descending)
+            const sortedResults = [...appData.results].sort((a, b) => {
+                if (b.percentage !== a.percentage) {
+                    return b.percentage - a.percentage;
+                }
+                // If percentages are equal, sort by date (most recent first)
+                return new Date(b.date) - new Date(a.date);
+            });
+            
+            const rankingTable = document.getElementById('ranking-table');
+            
+            if (sortedResults.length === 0) {
+                rankingTable.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="py-4 px-4 text-center text-gray-500">Belum ada data</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            rankingTable.innerHTML = '';
+            
+            sortedResults.forEach((result, index) => {
+                const row = document.createElement('tr');
+                
+                // Add medal for top 3
+                let rankDisplay = `${index + 1}`;
+                if (index === 0) {
+                    rankDisplay = `<span class="inline-block w-6 h-6 bg-yellow-400 text-white rounded-full flex items-center justify-center">1</span>`;
+                } else if (index === 1) {
+                    rankDisplay = `<span class="inline-block w-6 h-6 bg-gray-300 text-white rounded-full flex items-center justify-center">2</span>`;
+                } else if (index === 2) {
+                    rankDisplay = `<span class="inline-block w-6 h-6 bg-yellow-700 text-white rounded-full flex items-center justify-center">3</span>`;
+                }
+                
+                row.innerHTML = `
+                    <td class="py-3 px-4">${rankDisplay}</td>
+                    <td class="py-3 px-4">${result.name}</td>
+                    <td class="py-3 px-4">${result.school}</td>
+                    <td class="py-3 px-4">${result.percentage}%</td>
+                `;
+                
+                rankingTable.appendChild(row);
+            });
+        }
+
+        function setupRecapPage() {
+            // Populate school filter
+            const filterSchool = document.getElementById('filter-school');
+            const schools = [...new Set(appData.results.map(result => result.school))];
+            
+            filterSchool.innerHTML = '<option value="all">Semua Sekolah</option>';
+            schools.forEach(school => {
+                const option = document.createElement('option');
+                option.value = school;
+                option.textContent = school;
+                filterSchool.appendChild(option);
+            });
+            
+            // Add event listener to filter
+            filterSchool.addEventListener('change', function() {
+                updateRecapTable(this.value);
+                updateRecapStats(this.value);
+                updateRecapChart(this.value);
+            });
+            
+            // Initial update
+            updateRecapTable('all');
+            updateRecapStats('all');
+            updateRecapChart('all');
+        }
+
+        function updateRecapTable(school) {
+            const recapTable = document.getElementById('recap-table');
+            
+            // Filter results by school
+            let filteredResults = appData.results;
+            if (school !== 'all') {
+                filteredResults = appData.results.filter(result => result.school === school);
+            }
+            
+            if (filteredResults.length === 0) {
+                recapTable.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-4 px-4 text-center text-gray-500">Belum ada data</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            recapTable.innerHTML = '';
+            
+            filteredResults.forEach((result, index) => {
+                const row = document.createElement('tr');
+                
+                // Format date
+                const date = new Date(result.date);
+                const formattedDate = `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+                
+                row.innerHTML = `
+                    <td class="py-3 px-4">${index + 1}</td>
+                    <td class="py-3 px-4">${result.name}</td>
+                    <td class="py-3 px-4">${result.school}</td>
+                    <td class="py-3 px-4">${result.percentage}%</td>
+                    <td class="py-3 px-4">${formattedDate}</td>
+                `;
+                
+                recapTable.appendChild(row);
+            });
+        }
+
+        function updateRecapStats(school) {
+            // Filter results by school
+            let filteredResults = appData.results;
+            if (school !== 'all') {
+                filteredResults = appData.results.filter(result => result.school === school);
+            }
+            
+            // Update total participants
+            document.getElementById('total-participants').textContent = filteredResults.length;
+            
+            // Update average score
+            let averageScore = 0;
+            if (filteredResults.length > 0) {
+                averageScore = filteredResults.reduce((sum, result) => sum + result.percentage, 0) / filteredResults.length;
+            }
+            document.getElementById('average-score').textContent = Math.round(averageScore) + '%';
+            
+            // Update highest score
+            let highestScore = 0;
+            if (filteredResults.length > 0) {
+                highestScore = Math.max(...filteredResults.map(result => result.percentage));
+            }
+            document.getElementById('highest-score').textContent = highestScore + '%';
+        }
+
+        function updateRecapChart(school) {
+            // Filter results by school
+            let filteredResults = appData.results;
+            if (school !== 'all') {
+                filteredResults = appData.results.filter(result => result.school === school);
+            }
+            
+            // Prepare data for chart
+            const scoreRanges = ['0-20', '21-40', '41-60', '61-80', '81-100'];
+            const scoreCounts = [0, 0, 0, 0, 0];
+            
+            filteredResults.forEach(result => {
+                const score = result.percentage;
+                if (score <= 20) {
+                    scoreCounts[0]++;
+                } else if (score <= 40) {
+                    scoreCounts[1]++;
+                } else if (score <= 60) {
+                    scoreCounts[2]++;
+                } else if (score <= 80) {
+                    scoreCounts[3]++;
+                } else {
+                    scoreCounts[4]++;
+                }
+            });
+            
+            // Create chart
+            const ctx = document.getElementById('score-chart').getContext('2d');
+            
+            // Check if chart already exists
+            if (window.scoreChart) {
+                window.scoreChart.destroy();
+            }
+            
+            window.scoreChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: scoreRanges,
+                    datasets: [{
+                        label: 'Jumlah Siswa',
+                        data: scoreCounts,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.5)',
+                            'rgba(255, 159, 64, 0.5)',
+                            'rgba(255, 205, 86, 0.5)',
+                            'rgba(75, 192, 192, 0.5)',
+                            'rgba(54, 162, 235, 0.5)'
+                        ],
+                        borderColor: [
+                            'rgb(255, 99, 132)',
+                            'rgb(255, 159, 64)',
+                            'rgb(255, 205, 86)',
+                            'rgb(75, 192, 192)',
+                            'rgb(54, 162, 235)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Distribusi Nilai Siswa'
+                        }
+                    }
+                }
+            });
+        }
+
+        function setupExportPage() {
+            // Populate school filter
+            const filterSchool = document.getElementById('export-filter-school');
+            const schools = [...new Set(appData.results.map(result => result.school))];
+            
+            filterSchool.innerHTML = '<option value="all">Semua Sekolah</option>';
+            schools.forEach(school => {
+                const option = document.createElement('option');
+                option.value = school;
+                option.textContent = school;
+                filterSchool.appendChild(option);
+            });
+            
+            // Add event listener to filter
+            filterSchool.addEventListener('change', function() {
+                updateExportTable(this.value);
+            });
+            
+            // Add event listener to export button
+            document.getElementById('export-btn').addEventListener('click', function() {
+                exportToExcel(filterSchool.value);
+            });
+            
+            // Initial update
+            updateExportTable('all');
+        }
+
+        function updateExportTable(school) {
+            const exportTable = document.getElementById('export-table');
+            
+            // Filter results by school
+            let filteredResults = appData.results;
+            if (school !== 'all') {
+                filteredResults = appData.results.filter(result => result.school === school);
+            }
+            
+            if (filteredResults.length === 0) {
+                exportTable.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-4 px-4 text-center text-gray-500">Belum ada data</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            exportTable.innerHTML = '';
+            
+            filteredResults.forEach((result, index) => {
+                const row = document.createElement('tr');
+                
+                // Format date
+                const date = new Date(result.date);
+                const formattedDate = `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+                
+                row.innerHTML = `
+                    <td class="py-3 px-4">${index + 1}</td>
+                    <td class="py-3 px-4">${result.name}</td>
+                    <td class="py-3 px-4">${result.school}</td>
+                    <td class="py-3 px-4">${result.percentage}%</td>
+                    <td class="py-3 px-4">${formattedDate}</td>
+                `;
+                
+                exportTable.appendChild(row);
+            });
+        }
+
+        function exportToExcel(school) {
+            // Filter results by school
+            let filteredResults = appData.results;
+            if (school !== 'all') {
+                filteredResults = appData.results.filter(result => result.school === school);
+            }
+            
+            if (filteredResults.length === 0) {
+                alert('Tidak ada data untuk diekspor!');
+                return;
+            }
+            
+            // Prepare data for export
+            const data = filteredResults.map((result, index) => {
+                const date = new Date(result.date);
+                const formattedDate = `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+                
+                return {
+                    'No': index + 1,
+                    'Nama': result.name,
+                    'Sekolah': result.school,
+                    'Nilai': result.percentage + '%',
+                    'Tanggal': formattedDate
+                };
+            });
+            
+            // Create worksheet
+            const ws = XLSX.utils.json_to_sheet(data);
+            
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Hasil Quiz');
+            
+            // Generate Excel file
+            const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            
+            // Save file
+            const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            
+            // Generate filename
+            const fileName = school === 'all' ? 'Hasil_Quiz_Semua_Sekolah.xlsx' : `Hasil_Quiz_${school}.xlsx`;
+            
+            saveAs(blob, fileName);
+        }
+
+        // Initialize app
+        loadPage('beranda');
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'968250ae33ae40cb',t:'MTc1NDAxOTYzNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
